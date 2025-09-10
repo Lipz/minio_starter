@@ -19,12 +19,21 @@ public class StorageService {
     private final MinioClient minioClient;
     private final UploadFileRepository repository;
 
+    @Value("${minio.endpoint}")
+    private String endpoint;
     public StorageService(MinioClient minioClient, UploadFileRepository repository) {
         this.minioClient = minioClient;
         this.repository = repository;
     }
+
     @Value("${minio.bucket}")
     private String bucket;
+
+    private String buildPublicUrl(String bucket, String object) {
+        String base = endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length()-1) : endpoint;
+        return base + "/" + bucket + "/" + object;
+    }
+
     public UploadFile uploadImage(MultipartFile file) throws Exception {
         if (file.isEmpty()) throw new IllegalArgumentException("Empty file");
         String contentType = file.getContentType();
@@ -47,9 +56,9 @@ public class StorageService {
         } catch (MinioException e) {
             throw new RuntimeException("MinIO error: " + e.getMessage(), e);
         }
-
+        String url = buildPublicUrl(bucket, objectName);
         UploadFile rec = new UploadFile(
-                safeName, objectName, bucket, contentType, file.getSize()
+                safeName, objectName, bucket, contentType, file.getSize(), url
         );
         return repository.save(rec);
     }

@@ -18,7 +18,7 @@ public class UploadController {
         this.storageService = storageService;
     }
 
-    @PostMapping(consumes = {"multipart/form-data"})
+    @PostMapping(consumes = {"multipart/form-data"}) //consumes = {"multipart/form-data"}
     public ResponseEntity<UploadFile> upload(@RequestPart("file") @NotNull MultipartFile file) throws Exception {
         UploadFile saved = storageService.uploadImage(file);
         // Location header is the resource URI (we don't have GET by id here, so point to index)
