@@ -1,11 +1,11 @@
 package com.gdce.miniodev.controller;
 
+import com.gdce.miniodev.dto.UploadBase64Request;
+import com.gdce.miniodev.dto.UploadFileDto;
 import com.gdce.miniodev.entity.UploadFile;
 import com.gdce.miniodev.service.StorageService;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
 import java.util.List;
@@ -18,10 +18,13 @@ public class UploadController {
         this.storageService = storageService;
     }
 
-    @PostMapping(consumes = {"multipart/form-data"}) //consumes = {"multipart/form-data"}
-    public ResponseEntity<UploadFile> upload(@RequestPart("file") @NotNull MultipartFile file) throws Exception {
-        UploadFile saved = storageService.uploadImage(file);
-        // Location header is the resource URI (we don't have GET by id here, so point to index)
+    @PostMapping(consumes = "application/json")
+    public ResponseEntity<UploadFile> upload(@RequestBody UploadBase64Request req) throws Exception {
+        UploadFile saved = storageService.uploadImage(
+                req.getData(),
+                req.getFilename(),
+                req.getContentType()
+        );
         return ResponseEntity.created(URI.create("/api/upload")).body(saved);
     }
 
@@ -29,4 +32,18 @@ public class UploadController {
     public ResponseEntity<List<UploadFile>> list() {
         return ResponseEntity.ok((List<UploadFile>) storageService.listAll());
     }
+//    @GetMapping
+//    public List<UploadFileDto> list(){
+//        int ttl = 15*60; // 15mins
+//        return storageService.listAll().stream().map(
+//                rec->{
+//                    try{
+//                        String url = storageService.presignedGetUrl(rec.getObjectName(), ttl);
+//
+//                    }catch (Exception e) { return e.getMessage(); }
+//                }
+//        ).toList();
+//    }
+
+
 }

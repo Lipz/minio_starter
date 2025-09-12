@@ -27,21 +27,21 @@ public class UploadFile {
     @Column(nullable = false)
     private long sizeBytes;
 
-    @Column(nullable = true)
-    private String url;
+//    @Column(nullable = true)
+//    private String url;
 
     private Instant createdAt = Instant.now();
 
     public UploadFile() {
     }
 
-    public UploadFile(String originalName, String objectName, String bucket, String contentType, long sizeBytes, String url) {
+    public UploadFile(String originalName, String objectName, String bucket, String contentType, long sizeBytes) {
         this.originalName = originalName;
         this.objectName = objectName;
         this.bucket = bucket;
         this.contentType = contentType;
         this.sizeBytes = sizeBytes;
-        this.url = url;
+//        this.url = url;
     }
 
     public Long getId() {
@@ -87,8 +87,8 @@ public class UploadFile {
     public void setSizeBytes(long sizeBytes) {
         this.sizeBytes = sizeBytes;
     }
-    public String getUrl() { return url; }
-    public void setUrl(String url) { this.url = url; }
+//    public String getUrl() { return url; }
+//    public void setUrl(String url) { this.url = url; }
     public Instant getCreatedAt() {
         return createdAt;
     }
